@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Car</title>
+    <link rel="stylesheet" href="style.css"> <!-- Optional CSS for styling -->
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        form { max-width: 400px; margin: auto; background: #f9f9f9; padding: 20px; border-radius: 8px; }
+        input, select, button { width: 100%; margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #007BFF; color: #fff; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Upload Your Car</h1>
+    <form id="carUploadForm">
+        <input type="text" id="carName" name="carName" placeholder="Car Name" required>
+        <input type="text" id="brand" name="brand" placeholder="Brand" required>
+        <input type="number" id="year" name="year" placeholder="Model Year" required>
+        <input type="number" id="mileage" name="mileage" placeholder="Mileage (km)" required>
+        <input type="number" id="price" name="price" placeholder="Price ($)" required>
+        <input type="file" id="carImage" name="carImage" accept="image/*" required>
+        <button type="submit">Upload Car</button>
+    </form>
+    <script>
+        document.getElementById('carUploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            try {
+                const response = await fetch('http://localhost:2542/upload', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (response.ok) {
+                    alert('Car uploaded successfully!');
+                    e.target.reset(); // Reset form after successful upload
+                } else {
+                    alert('Failed to upload the car. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error uploading car:', error);
+            }
+        });
+    </script>
+</body>
+</html>
