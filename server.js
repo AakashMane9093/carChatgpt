@@ -1,96 +1,99 @@
 const express = require('express');
 const mysql = require('mysql2');
 const multer = require('multer');
-const path = require('path');
-const cors = require('cors');
-const fs = require('fs');
-
 const app = express();
-const port = 2542; // Port for the Node.js server
 
-// Enable CORS for all routes
-app.use(cors());
-
-// Middleware for parsing JSON and URL-encoded data
+app.use(express.static('frontend'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// MySQL connection
-const db = mysql.createConnection({
+// Create a MySQL connection pool
+const db = mysql.createPool({
     host: 'localhost',
     user: 'aakash',
     password: 'aakash',
     database: 'cars_db',
     port: 3307,
+    connectionLimit: 10
 });
 
-// Connect to MySQL
-db.connect((err) => {
-    if (err) {
-        console.error('Error connecting to MySQL:', err);
-        return;
-    }
-    console.log('Connected to MySQL database.');
-});
-
-// Serve static files from the 'frontend' directory
-app.use(express.static(path.join(__dirname, 'frontend')));
-
-// API to handle file uploads
-const storage = multer.memoryStorage(); // Store files in memory
+// Configure Multer
+const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-app.post('/upload', upload.single('carImage'), (req, res) => {
+// Endpoint to upload car details
+app.post('/upload', upload.array('carImages', 10), (req, res) => {
     const { carName, brand, year, mileage, price } = req.body;
-    const imageBuffer = req.file.buffer; // Image as a Buffer object
 
-    // Convert image to base64
-    const imageBase64 = imageBuffer.toString('base64');
-
-    const query = `
-        INSERT INTO cars (name, brand, year, mileage, price, image_data)
-        VALUES (?, ?, ?, ?, ?, ?)
-    `;
-    const values = [carName, brand, year, mileage, price, imageBase64];
-
-    db.query(query, values, (err, result) => {
+    // Insert car details
+    const carQuery = 'INSERT INTO cars (name, brand, year, mileage, price) VALUES (?, ?, ?, ?, ?)';
+    db.query(carQuery, [carName, brand, year, mileage, price], (err, result) => {
         if (err) {
             console.error('Error inserting car:', err);
             return res.status(500).send('Failed to upload car.');
         }
-        res.send('Car uploaded successfully.');
+
+        const carId = result.insertId;
+
+        // Insert images
+        const imageQueries = req.files.map(file => {
+            const imageBase64 = file.buffer.toString('base64');
+            return new Promise((resolve, reject) => {
+                const imageQuery = 'INSERT INTO car_images (car_id, image_data) VALUES (?, ?)';
+                db.query(imageQuery, [carId, imageBase64], (err) => {
+                    if (err) reject(err);
+                    else resolve();
+                });
+            });
+        });
+
+        Promise.all(imageQueries)
+            .then(() => res.send('Car and images uploaded successfully.'))
+            .catch(err => {
+                console.error('Error inserting images:', err);
+                res.status(500).send('Failed to upload images.');
+            });
     });
 });
 
-// API to retrieve all cars
+// Endpoint to fetch cars
 app.get('/cars', (req, res) => {
-    const query = `SELECT * FROM cars`;
+    const query = `
+        SELECT cars.id, cars.name, cars.brand, cars.year, cars.mileage, cars.price, car_images.image_data
+        FROM cars
+        JOIN car_images ON cars.id = car_images.car_id
+    `;
 
     db.query(query, (err, results) => {
         if (err) {
-            console.error('Error retrieving cars:', err);
-            return res.status(500).send('Failed to retrieve cars.');
+            console.error('Error fetching cars:', err);
+            return res.status(500).json({ error: 'Failed to fetch cars' });
         }
 
-        // Convert image_data from Buffer to base64 string
-        const formattedResults = results.map(car => {
-            if (car.image_data) {
-                car.image_data = car.image_data.toString('base64');
-            }
-            return car;
-        });
+        const cars = results.reduce((acc, row) => {
+            const car = acc.find(car => car.id === row.id);
 
-        res.json(formattedResults);
+            if (car) {
+                car.images.push(row.image_data);
+            } else {
+                acc.push({
+                    id: row.id,
+                    name: row.name,
+                    brand: row.brand,
+                    year: row.year,
+                    mileage: row.mileage,
+                    price: row.price,
+                    images: [row.image_data]
+                });
+            }
+
+            return acc;
+        }, []);
+
+        res.json(cars);
     });
 });
-
-
-// Serve 'index.html' at the root
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
-});
-
 // Start the server
-app.listen(port, () => {
-    console.log(`Server running at http://localhost:${port}`);
+app.listen(2542, () => {
+    console.log('Server is running on http://localhost:2542');
 });

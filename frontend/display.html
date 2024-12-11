@@ -4,77 +4,84 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Cars</title>
-    <link rel="stylesheet" href="style.css"> <!-- Optional CSS for styling -->
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h1 { text-align: center; }
-        .filter { max-width: 400px; margin: 20px auto; }
-        select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        .cars { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-        .car { border: 1px solid #ccc; border-radius: 8px; padding: 15px; max-width: 300px; text-align: center; background: #f9f9f9; }
-        .car img { max-width: 100%; height: auto; border-radius: 8px; }
-        .car h3 { margin: 10px 0; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Available Cars</h1>
-    <div class="filter">
-        <select id="brandFilter">
-            <option value="all">All Brands</option>
-        </select>
-    </div>
-    <div class="cars" id="carList"></div>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">CarMart</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="upload.html">Upload Car</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="display.html">View Cars</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mt-4">
+        <h1 class="text-center mb-4">Available Cars</h1>
+        <div class="row" id="car-container">
+            <!-- Dynamic content -->
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const carList = document.getElementById('carList');
-        const brandFilter = document.getElementById('brandFilter');
-
-        async function fetchCars() {
-            try {
-                const response = await fetch('http://localhost:2542/cars');
-                const cars = await response.json();
-
-                const brands = new Set();
-                carList.innerHTML = '';
+        // Fetch and render cars
+        fetch('/cars')
+            .then(response => response.json())
+            .then(cars => {
+                const container = document.getElementById('car-container');
                 cars.forEach(car => {
-                    brands.add(car.brand);
+                    const images = car.images.map((img, index) => `
+                        <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                            <img src="${img}" class="d-block w-100" alt="${car.name}">
+                        </div>
+                    `).join('');
 
-                    const carDiv = document.createElement('div');
-                    carDiv.classList.add('car');
-                    carDiv.innerHTML = `
-                        <img src="data:image/jpeg;base64,${car.image_data}" alt="${car.name}">
-                        <h3>${car.name}</h3>
-                        <p><strong>Brand:</strong> ${car.brand}</p>
-                        <p><strong>Year:</strong> ${car.year}</p>
-                        <p><strong>Mileage:</strong> ${car.mileage} km</p>
-                        <p><strong>Price:</strong> $${car.price}</p>
+                    const card = `
+                        <div class="col-md-4 mb-4">
+                            <div class="card">
+                                <div id="carousel-${car.id}" class="carousel slide" data-bs-ride="carousel">
+                                    <div class="carousel-inner">
+                                        ${images}
+                                    </div>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title">${car.name}</h5>
+                                    <p class="card-text">
+                                        <strong>Brand:</strong> ${car.brand}<br>
+                                        <strong>Year:</strong> ${car.year}<br>
+                                        <strong>Mileage:</strong> ${car.mileage} km<br>
+                                        <strong>Price:</strong> $${car.price}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     `;
-                    carList.appendChild(carDiv);
+                    container.innerHTML += card;
                 });
-
-                // Populate brand filter dropdown
-                brandFilter.innerHTML = '<option value="all">All Brands</option>';
-                brands.forEach(brand => {
-                    const option = document.createElement('option');
-                    option.value = brand;
-                    option.textContent = brand;
-                    brandFilter.appendChild(option);
-                });
-            } catch (error) {
-                console.error('Error fetching cars:', error);
-            }
-        }
-
-        brandFilter.addEventListener('change', () => {
-            const selectedBrand = brandFilter.value;
-            const carDivs = document.querySelectorAll('.car');
-            carDivs.forEach(div => {
-                const brand = div.querySelector('p strong').nextSibling.textContent.trim();
-                div.style.display = (selectedBrand === 'all' || brand === selectedBrand) ? '' : 'none';
-            });
-        });
-
-        // Load cars on page load
-        fetchCars();
+            })
+            .catch(err => console.error('Error fetching cars:', err));
     </script>
 </body>
 </html>
