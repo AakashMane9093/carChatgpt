@@ -63,7 +63,7 @@
                         if (filterBrand === 'all' || car.brand === filterBrand) {
                             const images = car.images.map((img, index) => `
                                 <div class="carousel-item ${index === 0 ? 'active' : ''}">
-                                    <img src="${img}" class="d-block w-100" alt="${car.name}">
+                                    <img src="data:image/jpeg;base64,${img}" class="d-block w-100" alt="${car.name}" style="height: 300px;object-fit: contain;">
                                 </div>
                             `).join('');
                             const card = `
