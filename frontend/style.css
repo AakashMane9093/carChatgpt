@@ -37,9 +37,9 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background-color: #45a049;
-}
+/* button:hover {
+    /* background-color: #45a049; 
+} */
 
 .car-card {
     background-color: white;

@@ -31,6 +31,16 @@
     <!-- Main Content -->
     <main class="container mt-4">
         <h1 class="text-center mb-4">Available Cars</h1>
+        
+        <!-- Filter Dropdown -->
+        <div class="mb-4 text-center">
+            <label for="brandFilter" class="form-label">Filter by Brand:</label>
+            <select id="brandFilter" class="form-select w-50 mx-auto">
+                <option value="all">All Brands</option>
+            </select>
+        </div>
+        
+        <!-- Cars Container -->
         <div class="row" id="car-container">
             <!-- Dynamic content -->
         </div>
@@ -43,43 +53,73 @@
             .then(response => response.json())
             .then(cars => {
                 const container = document.getElementById('car-container');
-                cars.forEach(car => {
-                    const images = car.images.map((img, index) => `
-                        <div class="carousel-item ${index === 0 ? 'active' : ''}">
-                            <img src="${img}" class="d-block w-100" alt="${car.name}">
-                        </div>
-                    `).join('');
+                const brandFilter = document.getElementById('brandFilter');
+                const brands = new Set();
 
-                    const card = `
-                        <div class="col-md-4 mb-4">
-                            <div class="card">
-                                <div id="carousel-${car.id}" class="carousel slide" data-bs-ride="carousel">
-                                    <div class="carousel-inner">
-                                        ${images}
+                // Render car cards and collect brand names
+                function renderCars(filterBrand = 'all') {
+                    container.innerHTML = ''; // Clear the container
+                    cars.forEach(car => {
+                        if (filterBrand === 'all' || car.brand === filterBrand) {
+                            const images = car.images.map((img, index) => `
+                                <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                                    <img src="${img}" class="d-block w-100" alt="${car.name}">
+                                </div>
+                            `).join('');
+                            const card = `
+                                <div class="col-md-4 mb-4 car-card" data-brand="${car.brand}">
+                                    <div class="card">
+                                        <div id="carousel-${car.id}" class="carousel slide" data-bs-ride="carousel">
+                                            <div class="carousel-inner" style="height:300px;">
+                                                ${images}
+                                            </div>
+                                            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="prev">
+                                                <span class="carousel-control-prev-icon"></span>
+                                                <span class="visually-hidden">Previous</span>
+                                            </button>
+                                            <button class="carousel-control-next" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="next">
+                                                <span class="carousel-control-next-icon"></span>
+                                                <span class="visually-hidden">Next</span>
+                                            </button>
+                                        </div>
+                                        <div class="card-body">
+                                            <h5 class="card-title">${car.name}</h5>
+                                            <p class="card-text">
+                                                <strong>Brand:</strong> ${car.brand}<br>
+                                                <strong>Year:</strong> ${car.year}<br>
+                                                <strong>Mileage:</strong> ${car.mileage} km<br>
+                                                <strong>Price:</strong> $${car.price}
+                                            </p>
+                                        </div>
                                     </div>
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="prev">
-                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                        <span class="visually-hidden">Previous</span>
-                                    </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="next">
-                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                        <span class="visually-hidden">Next</span>
-                                    </button>
                                 </div>
-                                <div class="card-body">
-                                    <h5 class="card-title">${car.name}</h5>
-                                    <p class="card-text">
-                                        <strong>Brand:</strong> ${car.brand}<br>
-                                        <strong>Year:</strong> ${car.year}<br>
-                                        <strong>Mileage:</strong> ${car.mileage} km<br>
-                                        <strong>Price:</strong> $${car.price}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    container.innerHTML += card;
+                            `;
+                            container.innerHTML += card;
+                        }
+                        brands.add(car.brand);
+                    });
+                }
+
+                // Populate the filter dropdown
+                function populateBrandFilter() {
+                    brandFilter.innerHTML = '<option value="all">All Brands</option>';
+                    brands.forEach(brand => {
+                        const option = document.createElement('option');
+                        option.value = brand;
+                        option.textContent = brand;
+                        brandFilter.appendChild(option);
+                    });
+                }
+
+                // Event listener for brand filter
+                brandFilter.addEventListener('change', () => {
+                    const selectedBrand = brandFilter.value;
+                    renderCars(selectedBrand);
                 });
+
+                // Initial rendering
+                renderCars();
+                populateBrandFilter();
             })
             .catch(err => console.error('Error fetching cars:', err));
     </script>

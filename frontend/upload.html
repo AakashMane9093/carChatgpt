@@ -37,29 +37,59 @@
             <div class="col-md-8" style="border:0cap;">
                 <h1>Upload Car Details</h1>
                 <form action="/upload" method="POST" enctype="multipart/form-data">
-                <label for="carName">Car Name:</label>
-                <input type="text" id="carName" name="carName" required><br><br>
-                
-                <label for="brand">Brand:</label>
-                <input type="text" id="brand" name="brand" required><br><br>
-                
-                <label for="year">Year:</label>
-                <input type="number" id="year" name="year" required><br><br>
-                
-                <label for="mileage">Mileage:</label>
-                <input type="number" id="mileage" name="mileage" required><br><br>
-                
-                <label for="price">Price:</label>
-                <input type="number" id="price" name="price" required><br><br>
-                
-                <label for="carImages">Upload Images:</label>
-                <input type="file" id="carImages" name="carImages" multiple required><br><br>
-                
-                <button type="submit">Upload</button>
-            </form>
+                    <label for="carName">Car Name:</label>
+                    <input type="text" id="carName" name="carName" required class="form-control"><br>
+
+                    <label for="brand">Brand:</label>
+                    <select id="brand" name="brand" required class="form-control">
+                        <option value="">Loading brands...</option>
+                    </select><br>
+
+                    <label for="year">Year:</label>
+                    <input type="number" id="year" name="year" required class="form-control"><br>
+
+                    <label for="mileage">Mileage:</label>
+                    <input type="number" id="mileage" name="mileage" required class="form-control"><br>
+
+                    <label for="price">Price:</label>
+                    <input type="number" id="price" name="price" required class="form-control"><br>
+
+                    <label for="carImages">Upload Images:</label>
+                    <input type="file" id="carImages" name="carImages" multiple required class="form-control-file"><br><br>
+
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </form>
             </div> 
             <div class="col-md-2"></div>           
         </div>   
-</div>
+    </div>
+
+    <script>
+        // Fetch brands dynamically from an API
+        document.addEventListener('DOMContentLoaded', () => {
+            const brandSelect = document.getElementById('brand');
+
+            fetch('/brands') // Replace with your API endpoint
+                .then(response => {
+                    if (!response.ok) {g
+                        throw new Error('Failed to fetch brands');
+                    }
+                    return response.json();
+                })
+                .then(brands => {
+                    brandSelect.innerHTML = '<option value="">Select a brand</option>'; // Reset options
+                    brands.forEach(brand => {
+                        const option = document.createElement('option');
+                        option.value = brand;
+                        option.textContent = brand;
+                        brandSelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching brands:', error);
+                    brandSelect.innerHTML = '<option value="">Failed to load brands</option>';
+                });
+        });
+    </script>
 </body>
 </html>
