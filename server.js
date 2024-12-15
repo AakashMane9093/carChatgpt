@@ -48,10 +48,12 @@ app.post('/upload', upload.array('carImages', 10), (req, res) => {
         });
 
         Promise.all(imageQueries)
-            .then(() => res.send('Car and images uploaded successfully.'))
+            .then(() => {
+                res.json({ success: true, message: 'Car and images uploaded successfully.' });
+            })
             .catch(err => {
                 console.error('Error inserting images:', err);
-                res.status(500).send('Failed to upload images.');
+                res.status(500).json({ success: false, message: 'Failed to upload car images.' });
             });
     });
 });

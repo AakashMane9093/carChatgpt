@@ -5,38 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Car</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">CarMart</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link active" aria-current="page" href="upload.html">Upload Car</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="display.html">View Cars</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
+
+    <!-- Header file - Start -->
+    <div id="header"></div>
+    <!-- Header file - End -->
+    <div class="container mt-4">
         <div class="row">
             <div class="col-md-2"></div>
             <div class="col-md-8" style="border:0cap;">
                 <h1>Upload Car Details</h1>
-                <form action="/upload" method="POST" enctype="multipart/form-data">
+                <form action="/upload" method="POST" enctype="multipart/form-data" class="card p-3 bg-light" >
                     <label for="carName">Car Name:</label>
                     <input type="text" id="carName" name="carName" required class="form-control"><br>
 
@@ -57,6 +39,11 @@
                     <label for="carImages">Upload Images:</label>
                     <input type="file" id="carImages" name="carImages" multiple required class="form-control-file"><br><br>
 
+                    <!-- Image Preview Section -->
+                    <div id="imagePreview" class="d-flex flex-wrap mb-3">
+                        <!-- Thumbnails will appear here -->
+                    </div>
+
                     <button type="submit" class="btn btn-primary">Upload</button>
                 </form>
             </div> 
@@ -71,7 +58,7 @@
 
             fetch('/brands') // Replace with your API endpoint
                 .then(response => {
-                    if (!response.ok) {g
+                    if (!response.ok) {
                         throw new Error('Failed to fetch brands');
                     }
                     return response.json();
@@ -89,6 +76,109 @@
                     console.error('Error fetching brands:', error);
                     brandSelect.innerHTML = '<option value="">Failed to load brands</option>';
                 });
+        });
+
+        // Display image thumbnails and manage file list
+        const carImagesInput = document.getElementById('carImages');
+        const imagePreview = document.getElementById('imagePreview');
+        let fileList = [];
+
+        carImagesInput.addEventListener('change', () => {
+            const newFiles = Array.from(carImagesInput.files); // Get newly selected files
+            newFiles.forEach((file) => {
+                // Prevent adding duplicate files
+                if (!fileList.some(f => f.name === file.name && f.size === file.size)) {
+                    fileList.push(file);
+                }
+            });
+
+            updatePreview(); // Refresh the preview
+            updateFileInput(); // Update the input field
+        });
+
+        function updatePreview() {
+            imagePreview.innerHTML = ''; // Clear current thumbnails
+            fileList.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.style.position = 'relative';
+                    div.style.display = 'inline-block';
+                    div.style.margin = '5px';
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = file.name;
+                    img.style.width = '100px';
+                    img.style.height = '100px';
+                    img.style.objectFit = 'cover';
+                    img.classList.add('border');
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = 'X';
+                    deleteBtn.style.position = 'absolute';
+                    deleteBtn.style.top = '0';
+                    deleteBtn.style.right = '0';
+                    deleteBtn.style.backgroundColor = 'red';
+                    deleteBtn.style.color = 'white';
+                    deleteBtn.style.border = 'none';
+                    deleteBtn.style.cursor = 'pointer';
+                    deleteBtn.style.borderRadius = '50%';
+                    deleteBtn.style.width = '20px';
+                    deleteBtn.style.height = '20px';
+                    deleteBtn.style.fontSize = '12px';
+
+                    deleteBtn.addEventListener('click', () => {
+                        fileList.splice(index, 1); // Remove file from list
+                        updateFileInput();
+                        updatePreview(); // Re-render the thumbnails
+                    });
+
+                    div.appendChild(img);
+                    div.appendChild(deleteBtn);
+                    imagePreview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateFileInput() {
+            const dataTransfer = new DataTransfer();
+            fileList.forEach(file => dataTransfer.items.add(file));
+            carImagesInput.files = dataTransfer.files;
+        }
+        
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault(); // Prevent default form submission
+        
+            const formData = new FormData(uploadForm);
+            fileList.forEach(file => formData.append('carImages', file));
+        
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json()) // Parse JSON response
+            .then(data => {
+                if (data.success) {
+                    notification.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    uploadForm.reset();
+                    fileList = [];
+                    updatePreview();
+                } else {
+                    notification.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+                }
+            })
+            .catch(error => {
+                notification.innerHTML = `<div class="alert alert-danger">An error occurred: ${error.message}</div>`;
+            });
+        });
+    </script>
+
+    <script>
+        $(function(){
+        $("#header").load("header.html");
+        //$("#footer").load("footerfile.html");
         });
     </script>
 </body>
