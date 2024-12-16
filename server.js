@@ -1,6 +1,7 @@
 const express = require('express');
 const mysql = require('mysql2');
 const multer = require('multer');
+const sharp = require('sharp');
 const app = express();
 
 app.use(express.static('frontend'));
@@ -22,12 +23,12 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
 // Endpoint to upload car details
-app.post('/upload', upload.array('carImages', 10), (req, res) => {
+app.post('/upload', upload.array('carImages', 10), async (req, res) => {
     const { carName, brand, year, mileage, price } = req.body;
 
     // Insert car details
     const carQuery = 'INSERT INTO cars (name, brand, year, mileage, price) VALUES (?, ?, ?, ?, ?)';
-    db.query(carQuery, [carName, brand, year, mileage, price], (err, result) => {
+    db.query(carQuery, [carName, brand, year, mileage, price], async (err, result) => {
         if (err) {
             console.error('Error inserting car:', err);
             return res.status(500).send('Failed to upload car.');
@@ -35,26 +36,30 @@ app.post('/upload', upload.array('carImages', 10), (req, res) => {
 
         const carId = result.insertId;
 
-        // Insert images
-        const imageQueries = req.files.map(file => {
-            const imageBase64 = file.buffer.toString('base64');
-            return new Promise((resolve, reject) => {
-                const imageQuery = 'INSERT INTO car_images (car_id, image_data) VALUES (?, ?)';
-                db.query(imageQuery, [carId, imageBase64], (err) => {
-                    if (err) reject(err);
-                    else resolve();
+        try {
+            // Insert images
+            const imagePromises = req.files.map(async (file) => {
+                const compressedImage = await sharp(file.buffer)
+                    .resize({ width: 800 }) // Resize to a max width of 800px
+                    .jpeg({ quality: 80 }) // Compress to 80% quality
+                    .toBuffer();
+
+                const imageBase64 = compressedImage.toString('base64');
+                return new Promise((resolve, reject) => {
+                    const imageQuery = 'INSERT INTO car_images (car_id, image_data) VALUES (?, ?)';
+                    db.query(imageQuery, [carId, imageBase64], (err) => {
+                        if (err) reject(err);
+                        else resolve();
+                    });
                 });
             });
-        });
 
-        Promise.all(imageQueries)
-            .then(() => {
-                res.json({ success: true, message: 'Car and images uploaded successfully.' });
-            })
-            .catch(err => {
-                console.error('Error inserting images:', err);
-                res.status(500).json({ success: false, message: 'Failed to upload car images.' });
-            });
+            await Promise.all(imagePromises);
+            res.send(`<script>alert('Car and images uploaded successfully.'); window.location.href = '/upload.html';</script>`);
+        } catch (err) {
+            console.error('Error processing images:', err);
+            res.status(500).send(`<script>alert('Failed to upload car images.'); window.location.href = '/upload.html';</script>`);
+        }
     });
 });
 
@@ -96,10 +101,12 @@ app.get('/cars', (req, res) => {
     });
 });
 
-app.get('/brands', (req,res) => {
-   const brands =  ['Toyota', 'Honda', 'BMW', 'Audi'];
-   res.json(brands);
+// Endpoint to fetch brands
+app.get('/brands', (req, res) => {
+    const brands = ['Toyota', 'Honda', 'BMW', 'Audi'];
+    res.json(brands);
 });
+
 // Start the server
 app.listen(2542, () => {
     console.log('Server is running on http://localhost:2542');
