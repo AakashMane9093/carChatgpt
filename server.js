@@ -109,5 +109,5 @@ app.get('/brands', (req, res) => {
 
 // Start the server
 app.listen(2542, () => {
-    console.log('Server is running on http://localhost:2542');
+    console.log('Server is running on http://localhost:2542/display.html');
 });
