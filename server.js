@@ -24,11 +24,11 @@ const upload = multer({ storage });
 
 // Endpoint to upload car details
 app.post('/upload', upload.array('carImages', 10), async (req, res) => {
-    const { carName, brand, year, mileage, price } = req.body;
+    const { carName, brand, year, mileage, price, variant } = req.body;
 
     // Insert car details
-    const carQuery = 'INSERT INTO cars (name, brand, year, mileage, price) VALUES (?, ?, ?, ?, ?)';
-    db.query(carQuery, [carName, brand, year, mileage, price], async (err, result) => {
+    const carQuery = 'INSERT INTO cars (name, brand, year, mileage, price, variant) VALUES (?, ?, ?, ?, ?, ?)';
+    db.query(carQuery, [carName, brand, year, mileage, price, variant], async (err, result) => {
         if (err) {
             console.error('Error inserting car:', err);
             return res.status(500).send('Failed to upload car.');
@@ -66,7 +66,7 @@ app.post('/upload', upload.array('carImages', 10), async (req, res) => {
 // Endpoint to fetch cars
 app.get('/cars', (req, res) => {
     const query = `
-        SELECT cars.id, cars.name, cars.brand, cars.year, cars.mileage, cars.price, car_images.image_data
+        SELECT cars.id, cars.name, cars.brand, cars.year, cars.mileage, cars.price, cars.variant, car_images.image_data
         FROM cars
         JOIN car_images ON cars.id = car_images.car_id
     `;
@@ -90,6 +90,7 @@ app.get('/cars', (req, res) => {
                     year: row.year,
                     mileage: row.mileage,
                     price: row.price,
+                    variant: row.variant,
                     images: [row.image_data]
                 });
             }

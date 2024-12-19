@@ -36,7 +36,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="carDetailsModalLabel">Car Details</h5>
+                    <h2 class="modal-title" id="carDetailsModalLabel">Car Details</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -56,7 +56,8 @@
                     <div class="mt-4" id="carDetails"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary">Contact</button>
+                    <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button> -->
                 </div>
             </div>
         </div>
@@ -151,13 +152,21 @@
 
                         // Populate details
                         const carDetails = document.getElementById('carDetails');
-                        carDetails.innerHTML = `
-                            <p><strong>Name:</strong> ${car.name}</p>
-                            <p><strong>Brand:</strong> ${car.brand}</p>
-                            <p><strong>Year:</strong> ${car.year}</p>
-                            <p><strong>Mileage:</strong> ${car.mileage} km</p>
-                            <p><strong>Price:</strong> $${car.price}</p>
-                        `;
+                        carDetails.innerHTML =  `  <div class="row text-center mt-4">
+                            <div class="col-md-4">
+                                <p><strong>Name:</strong> ${car.name}</p>
+                                <p><strong>Brand:</strong> ${car.brand}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Year:</strong> ${car.year}</p>
+                                <p><strong>Mileage:</strong> ${car.mileage} km</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Variant:</strong> ${car.variant} only</p>
+                            </div>
+                            <H1><strong>Price:</strong> Rs.${car.price} only</H1>
+                        </div>
+                    `;
 
                         const modal = new bootstrap.Modal(document.getElementById('carDetailsModal'));
                         modal.show();
