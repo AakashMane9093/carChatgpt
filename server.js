@@ -3,6 +3,9 @@ const mysql = require('mysql2');
 const multer = require('multer');
 const sharp = require('sharp');
 const app = express();
+//const express = require('express');
+const { OAuth2Client } = require('google-auth-library');
+const client = new OAuth2Client('1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com');
 
 app.use(express.static('frontend'));
 app.use(express.json());
@@ -102,6 +105,23 @@ app.get('/cars', (req, res) => {
     });
 });
 
+app.post('/google-login', async (req, res) => {
+    const { credential } = req.body;
+    try {
+        const ticket = await client.verifyIdToken({
+            idToken: credential,
+            audience: '1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com',
+        });
+        const payload = ticket.getPayload();
+        const userId = payload.sub;
+        const email = payload.email;
+
+        // Check if user exists in your database or register them
+        res.json({ success: true, userId, email });
+    } catch (error) {
+        res.status(401).json({ success: false, message: 'Invalid token' });
+    }
+});
 // Endpoint to fetch brands
 app.get('/brands', (req, res) => {
     const brands = ['Toyota', 'Honda', 'BMW', 'Audi'];
@@ -110,5 +130,5 @@ app.get('/brands', (req, res) => {
 
 // Start the server
 app.listen(2542, () => {
-    console.log('Server is running on http://localhost:2542/display.html');
+    console.log('Server is running on http://localhost:2542');
 });

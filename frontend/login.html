@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <style>
+        /* style.css */
+body {
+    background: #f8f9fa;
+    font-family: 'Roboto', sans-serif;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+button {
+    background: #007bff;
+    border: none;
+    transition: all 0.3s;
+}
+
+button:hover {
+    background: #0056b3;
+}
+    </style>
+     <!-- Header file - Start -->
+     <div id="header"></div>
+     <!-- Header file - End -->
+    <div class="container vh-100 d-flex align-items-center justify-content-center">
+        <div class="card p-4 shadow-lg" style="width: 100%; max-width: 400px;">
+            <h2 class="text-center mb-4">Welcome Back</h2>
+            <form id="loginForm" method="POST" action="/login">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+            <div class="text-center my-3">or</div>
+            <div id="g_id_onload"
+                data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                data-context="signin"
+                data-ux_mode="popup"
+                data-login_uri="/google-login"
+                data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin" 
+                data-type="standard"
+                data-shape="rectangular"
+                data-theme="outline"
+                data-text="signin_with"
+                data-size="large"
+                data-logo_alignment="left">
+            </div>
+            <p class="text-center mt-3"><a href="/forgot-password">Forgot Password?</a></p>
+            <p class="text-center">Don't have an account? <a href="/signup">Sign up</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Example: Handle form submission
+        const loginForm = document.getElementById('loginForm');
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault(); // Prevent default form submission
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password }),
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch((error) => console.error('Error:', error));
+        });
+    </script>
+    <script>
+        $(function(){
+            $("#header").load("header.html");
+        });
+    </script>
+</body>
+</html>
