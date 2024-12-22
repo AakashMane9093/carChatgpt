@@ -2,29 +2,38 @@ const express = require('express');
 const mysql = require('mysql2');
 const multer = require('multer');
 const sharp = require('sharp');
-const app = express();
 const bodyParser = require('body-parser');
 const cors = require('cors');
-//const express = require('express');
+const session = require('express-session');
 const { OAuth2Client } = require('google-auth-library');
-const client = new OAuth2Client('1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com');
 
+const app = express();
+const CLIENT_ID = '1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com';
+const client = new OAuth2Client(CLIENT_ID);
+
+// Middleware
 app.use(express.static('frontend'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use(cors());
+app.use(
+    session({
+        secret: 'your-secret-key',
+        resave: false,
+        saveUninitialized: true,
+        cookie: { secure: false }, // Set `true` if using HTTPS
+    })
+);
 
-
-
-// Create a MySQL connection pool
+// MySQL connection pool
 const db = mysql.createPool({
     host: 'localhost',
     user: 'aakash',
     password: 'aakash',
     database: 'cars_db',
     port: 3307,
-    connectionLimit: 10
+    connectionLimit: 10,
 });
 
 // Configure Multer
@@ -35,7 +44,6 @@ const upload = multer({ storage });
 app.post('/upload', upload.array('carImages', 10), async (req, res) => {
     const { carName, brand, year, mileage, price, variant } = req.body;
 
-    // Insert car details
     const carQuery = 'INSERT INTO cars (name, brand, year, mileage, price, variant) VALUES (?, ?, ?, ?, ?, ?)';
     db.query(carQuery, [carName, brand, year, mileage, price, variant], async (err, result) => {
         if (err) {
@@ -46,11 +54,10 @@ app.post('/upload', upload.array('carImages', 10), async (req, res) => {
         const carId = result.insertId;
 
         try {
-            // Insert images
             const imagePromises = req.files.map(async (file) => {
                 const compressedImage = await sharp(file.buffer)
-                    .resize({ width: 800 }) // Resize to a max width of 800px
-                    .jpeg({ quality: 80 }) // Compress to 80% quality
+                    .resize({ width: 800 })
+                    .jpeg({ quality: 80 })
                     .toBuffer();
 
                 const imageBase64 = compressedImage.toString('base64');
@@ -64,10 +71,10 @@ app.post('/upload', upload.array('carImages', 10), async (req, res) => {
             });
 
             await Promise.all(imagePromises);
-            res.send(`<script>alert('Car and images uploaded successfully.'); window.location.href = '/upload.html';</script>`);
+            res.redirect('/upload.html');
         } catch (err) {
             console.error('Error processing images:', err);
-            res.status(500).send(`<script>alert('Failed to upload car images.'); window.location.href = '/upload.html';</script>`);
+            res.status(500).send('Failed to upload car images.');
         }
     });
 });
@@ -100,7 +107,7 @@ app.get('/cars', (req, res) => {
                     mileage: row.mileage,
                     price: row.price,
                     variant: row.variant,
-                    images: [row.image_data]
+                    images: [row.image_data],
                 });
             }
 
@@ -111,29 +118,72 @@ app.get('/cars', (req, res) => {
     });
 });
 
+// Google Login Endpoint
 app.post('/google-login', async (req, res) => {
     const { credential } = req.body;
 
     try {
         const ticket = await client.verifyIdToken({
             idToken: credential,
-            audience: '1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com',
+            audience: CLIENT_ID,
         });
-        const payload = ticket.getPayload();
-        const userId = payload.sub;
-        const email = payload.email;
 
-        // Check if the user exists in your database or create a new record
-        res.json({ success: true, userId, email });
+        const payload = ticket.getPayload();
+        const email = payload.email;
+        const name = payload.name;
+        const googleId = payload.sub;
+
+        const queryCheck = 'SELECT id FROM users WHERE google_id = ? OR email = ?';
+        db.query(queryCheck, [googleId, email], (err, results) => {
+            if (err) {
+                console.error('Database error:', err);
+                return res.status(500).send('Database error');
+            }
+
+            if (results.length === 0) {
+                const queryInsert = 'INSERT INTO users (name, email, google_id) VALUES (?, ?, ?)';
+                db.query(queryInsert, [name, email, googleId], (err) => {
+                    if (err) {
+                        console.error('Database error:', err);
+                        return res.status(500).send('Failed to save user');
+                    }
+                    req.session.user = { email, name };
+                    res.redirect('/display.html');
+                });
+            } else {
+                req.session.user = { email, name };
+                res.redirect('/display.html');
+            }
+        });
     } catch (error) {
-        console.error('Error verifying Google token:', error);
-        res.status(401).json({ success: false, message: 'Invalid token' });
+        console.error('Token verification error:', error);
+        res.status(401).send('Invalid token');
     }
 });
-// Endpoint to fetch brands
-app.get('/brands', (req, res) => {
-    const brands = ['Toyota', 'Honda', 'BMW', 'Audi'];
-    res.json(brands);
+
+// Endpoint to fetch user info
+app.get('/user-info', (req, res) => {
+    if (req.session && req.session.user) {
+        res.json(req.session.user);
+    } else {
+        res.status(401).json({ error: 'Unauthorized' });
+    }
+});
+
+// Logout Endpoint
+app.post('/logout', (req, res) => {
+    if (req.session) {
+        req.session.destroy(err => {
+            if (err) {
+                console.error('Logout error:', err);
+                res.status(500).send('Logout failed');
+            } else {
+                res.redirect('/index.html');
+            }
+        });
+    } else {
+        res.redirect('/index.html');
+    }
 });
 
 // Start the server

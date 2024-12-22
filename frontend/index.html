@@ -87,15 +87,15 @@ button:hover {
             .then((response) => response.json())
             .then((data) => {
                 if (data.success) {
-                    window.location.href = '/dashboard';
+                    window.location.href = '/display.html'; // Redirect on success
                 } else {
-                    alert(data.message);
+                    alert('Login failed. Please try again.');
                 }
             })
             .catch((error) => console.error('Error:', error));
         });
 
-        function handleCredentialResponse(response) {
+       /* function handleCredentialResponse(response) {
             fetch('http://localhost:2542/google-login', {
               method: 'POST',
               headers: {
@@ -114,7 +114,7 @@ button:hover {
                 }
               })
               .catch((error) => console.error('Error:', error));
-          }
+          }*/
     </script>
     <script>
         $(function(){
