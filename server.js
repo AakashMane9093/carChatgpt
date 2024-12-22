@@ -3,6 +3,8 @@ const mysql = require('mysql2');
 const multer = require('multer');
 const sharp = require('sharp');
 const app = express();
+const bodyParser = require('body-parser');
+const cors = require('cors');
 //const express = require('express');
 const { OAuth2Client } = require('google-auth-library');
 const client = new OAuth2Client('1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com');
@@ -10,6 +12,10 @@ const client = new OAuth2Client('1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.
 app.use(express.static('frontend'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(bodyParser.json());
+app.use(cors());
+
+
 
 // Create a MySQL connection pool
 const db = mysql.createPool({
@@ -107,6 +113,7 @@ app.get('/cars', (req, res) => {
 
 app.post('/google-login', async (req, res) => {
     const { credential } = req.body;
+
     try {
         const ticket = await client.verifyIdToken({
             idToken: credential,
@@ -116,9 +123,10 @@ app.post('/google-login', async (req, res) => {
         const userId = payload.sub;
         const email = payload.email;
 
-        // Check if user exists in your database or register them
+        // Check if the user exists in your database or create a new record
         res.json({ success: true, userId, email });
     } catch (error) {
+        console.error('Error verifying Google token:', error);
         res.status(401).json({ success: false, message: 'Invalid token' });
     }
 });

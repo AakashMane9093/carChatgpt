@@ -6,6 +6,7 @@
     <title>Login</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -49,7 +50,7 @@ button:hover {
             </form>
             <div class="text-center my-3">or</div>
             <div id="g_id_onload"
-                data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                data-client_id="1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com"
                 data-context="signin"
                 data-ux_mode="popup"
                 data-login_uri="/google-login"
@@ -93,6 +94,27 @@ button:hover {
             })
             .catch((error) => console.error('Error:', error));
         });
+
+        function handleCredentialResponse(response) {
+            fetch('http://localhost:2542/google-login', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                credential: response.credential,
+              }),
+            })
+              .then((res) => res.json())
+              .then((data) => {
+                if (data.success) {
+                  alert('Login successful!');
+                } else {
+                  alert('Login failed: ' + data.message);
+                }
+              })
+              .catch((error) => console.error('Error:', error));
+          }
     </script>
     <script>
         $(function(){
