@@ -163,6 +163,7 @@ app.post('/google-login', async (req, res) => {
 
 // Endpoint to fetch user info
 app.get('/user-info', (req, res) => {
+    //res.json(req.session);
     if (req.session && req.session.user) {
         res.json(req.session.user);
     } else {

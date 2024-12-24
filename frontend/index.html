@@ -11,33 +11,35 @@
 </head>
 <body>
     <style>
-        /* style.css */
-body {
-    background: #f8f9fa;
-    font-family: 'Roboto', sans-serif;
-}
+        /* Custom Styles */
+        body {
+            background: #f8f9fa;
+            font-family: 'Roboto', sans-serif;
+        }
 
-.card {
-    border-radius: 10px;
-}
+        .card {
+            border-radius: 10px;
+        }
 
-button {
-    background: #007bff;
-    border: none;
-    transition: all 0.3s;
-}
+        button {
+            background: #007bff;
+            border: none;
+            transition: all 0.3s;
+        }
 
-button:hover {
-    background: #0056b3;
-}
+        button:hover {
+            background: #0056b3;
+        }
     </style>
-     <!-- Header file - Start -->
-     <div id="header"></div>
-     <!-- Header file - End -->
+
+    <!-- Load Header -->
+    <div id="header"></div>
+
+    <!-- Login Container -->
     <div class="container vh-100 d-flex align-items-center justify-content-center">
         <div class="card p-4 shadow-lg" style="width: 100%; max-width: 400px;">
             <h2 class="text-center mb-4">Welcome Back</h2>
-            <form id="loginForm" method="POST" action="/login">
+            <form id="loginForm">
                 <div class="mb-3">
                     <label for="email" class="form-label">Email Address</label>
                     <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
@@ -48,15 +50,18 @@ button:hover {
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Login</button>
             </form>
+
             <div class="text-center my-3">or</div>
+
+            <!-- Google Login -->
             <div id="g_id_onload"
                 data-client_id="1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com"
                 data-context="signin"
                 data-ux_mode="popup"
-                data-login_uri="/google-login"
+                data-login_uri="http://localhost:2542/google-login"
                 data-auto_prompt="false">
             </div>
-            <div class="g_id_signin" 
+            <div class="g_id_signin"
                 data-type="standard"
                 data-shape="rectangular"
                 data-theme="outline"
@@ -64,20 +69,64 @@ button:hover {
                 data-size="large"
                 data-logo_alignment="left">
             </div>
+
+            <!-- Additional Links -->
             <p class="text-center mt-3"><a href="/forgot-password">Forgot Password?</a></p>
             <p class="text-center">Don't have an account? <a href="/signup">Sign up</a></p>
         </div>
     </div>
 
+    <!-- Front page-->
+     <!-- Carousel Section -->
+     <div id="carsCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="car1.jpg" class="d-block w-100" alt="Car 1">
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>Car 1</h5>
+                    <p>Experience the ultimate performance and luxury.</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="car2.jpg" class="d-block w-100" alt="Car 2">
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>Car 2</h5>
+                    <p>Redefining style and comfort.</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="car3.jpg" class="d-block w-100" alt="Car 3">
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>Car 3</h5>
+                    <p>Where innovation meets excellence.</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carsCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carsCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <!-- Information Section -->
+    <section class="info-section text-center">
+        <h2>Welcome to Car Management</h2>
+        <p>Discover, upload, and manage the finest cars with ease. Our platform provides you with all the tools you need to explore and showcase the best vehicles.</p>
+    </section>
+    <!--End front page-->
     <script>
-        // Example: Handle form submission
+        // Handle traditional login
         const loginForm = document.getElementById('loginForm');
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault(); // Prevent default form submission
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
 
-            fetch('/login', {
+            fetch('http://localhost:2542/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -95,29 +144,36 @@ button:hover {
             .catch((error) => console.error('Error:', error));
         });
 
-       /* function handleCredentialResponse(response) {
+        // Handle Google OAuth login
+        function handleCredentialResponse(response) {
             fetch('http://localhost:2542/google-login', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                credential: response.credential,
-              }),
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    credential: response.credential,
+                }),
             })
-              .then((res) => res.json())
-              .then((data) => {
-                if (data.success) {
-                  alert('Login successful!');
+            .then((res) => {
+                if (res.redirected) {
+                    window.location.href = res.url; // Redirect on success
                 } else {
-                  alert('Login failed: ' + data.message);
+                    return res.json();
                 }
-              })
-              .catch((error) => console.error('Error:', error));
-          }*/
-    </script>
-    <script>
-        $(function(){
+            })
+            .then((data) => {
+                if (data.success) {
+                    alert('Login successful!');
+                } else {
+                    alert('Login failed: ' + data.message);
+                }
+            })
+            .catch((error) => console.error('Error:', error));
+        }
+
+        // Load the header dynamically
+        $(function() {
             $("#header").load("header.html");
         });
     </script>
