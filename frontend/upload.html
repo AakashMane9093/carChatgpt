@@ -155,6 +155,7 @@
         }
         
         uploadForm.addEventListener('submit', (e) => {
+            window.alert("Vehicle added Successfully!!");
             e.preventDefault(); // Prevent default form submission
         
             const formData = new FormData(uploadForm);
@@ -167,7 +168,7 @@
             .then(response => response.json()) // Parse JSON response
             .then(data => {
                 if (data.success) {
-                    notification.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    
                     uploadForm.reset();
                     fileList = [];
                     updatePreview();

@@ -187,6 +187,10 @@ app.post('/logout', (req, res) => {
     }
 });
 
+app.get('/brands', (req,res) => {
+    const brands =  ['Toyota', 'Honda', 'BMW', 'Audi'];
+    res.json(brands);
+ });
 // Start the server
 app.listen(2542, () => {
     console.log('Server is running on http://localhost:2542');

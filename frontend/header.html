@@ -51,20 +51,20 @@
 <body>
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
-            <a class="navbar-brand" href="/index.html">Car Management</a>
+            <a class="navbar-brand" href="index.html">Car Management</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/index.html">Home</a>
+                        <a class="nav-link" href="index.html">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/upload.html">Upload Car</a>
+                        <a class="nav-link" href="upload.html">Upload Car</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/cars.html">View Cars</a>
+                        <a class="nav-link" href="display.html">View Cars</a>
                     </li>
                 </ul>
                 <div class="d-flex align-items-center">
@@ -96,7 +96,7 @@
         $('#logoutButton').on('click', () => {
             fetch('/logout', { method: 'POST' })
                 .then(() => {
-                    window.location.href = '/index.html';
+                    window.location.href = 'index.html';
                 })
                 .catch(error => console.error('Error during logout:', error));
         });
