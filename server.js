@@ -6,6 +6,7 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const session = require('express-session');
 const { OAuth2Client } = require('google-auth-library');
+require('dotenv').config();
 
 const app = express();
 const CLIENT_ID = '1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com';
@@ -19,7 +20,7 @@ app.use(bodyParser.json());
 app.use(cors());
 app.use(
     session({
-        secret: 'your-secret-key',
+        secret: 'Mickey Mouse', // Replace with a securely generated secret
         resave: false,
         saveUninitialized: true,
         cookie: { secure: false }, // Set `true` if using HTTPS
@@ -40,8 +41,17 @@ const db = mysql.createPool({
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
+// Middleware to protect routes
+function isAuthenticated(req, res, next) {
+    if (req.session && req.session.user) {
+        next();
+    } else {
+        res.redirect('/index.html');
+    }
+}
+
 // Endpoint to upload car details
-app.post('/upload', upload.array('carImages', 10), async (req, res) => {
+app.post('/upload', isAuthenticated, upload.array('carImages', 10), async (req, res) => {
     const { carName, brand, year, mileage, price, variant } = req.body;
 
     const carQuery = 'INSERT INTO cars (name, brand, year, mileage, price, variant) VALUES (?, ?, ?, ?, ?, ?)';
@@ -163,7 +173,6 @@ app.post('/google-login', async (req, res) => {
 
 // Endpoint to fetch user info
 app.get('/user-info', (req, res) => {
-    //res.json(req.session);
     if (req.session && req.session.user) {
         res.json(req.session.user);
     } else {
@@ -187,10 +196,22 @@ app.post('/logout', (req, res) => {
     }
 });
 
-app.get('/brands', (req,res) => {
-    const brands =  ['Toyota', 'Honda', 'BMW', 'Audi'];
+// Route Protection for Display Page
+app.get('/display.html', isAuthenticated, (req, res) => {
+    res.sendFile(__dirname + '/frontend/display.html');
+});
+
+// Route Protection for Upload Page
+app.get('/upload.html', isAuthenticated, (req, res) => {
+    res.sendFile(__dirname + '/frontend/upload.html');
+});
+
+// Brands Endpoint
+app.get('/brands', (req, res) => {
+    const brands = ['Toyota', 'Honda', 'BMW', 'Audi'];
     res.json(brands);
- });
+});
+
 // Start the server
 app.listen(2542, () => {
     console.log('Server is running on http://localhost:2542');

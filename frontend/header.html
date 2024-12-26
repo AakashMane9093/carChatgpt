@@ -83,13 +83,18 @@
             fetch('/user-info')
                 .then(response => response.json())
                 .then(data => {
-                    if (data && data.email) {
-                        $('#user-info').text(`Welcome, ${data.name || data.email}`);
-                    } else {
-                        $('#user-info').text('Welcome, Guest');
-                    }
-                })
-                .catch(error => console.error('Error fetching user info:', error));
+            if (data.user) {
+                document.getElementById('welcome').innerText = `Welcome, ${data.user.name}`;
+                document.getElementById('signin-dropdown').style.display = 'none';
+            } else {
+                document.getElementById('welcome').innerText = 'Welcome, Guest';
+                document.getElementById('signin-dropdown').style.display = 'block';
+            }
+    })
+    .catch(() => {
+        document.getElementById('welcome').innerText = 'Welcome, Guest';
+        document.getElementById('signin-dropdown').style.display = 'block';
+    });
         });
 
         // Logout functionality
