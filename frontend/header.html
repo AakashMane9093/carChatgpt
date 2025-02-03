@@ -69,6 +69,7 @@
                 </ul>
                 <div class="d-flex align-items-center">
                     <span id="user-info" class="welcome-text">Welcome, Guest</span>
+                    <button id="loginButton">Login</button>
                     <button id="logoutButton" class="btn btn-logout btn-sm">Logout</button>
                 </div>
             </div>
@@ -104,6 +105,11 @@
                     window.location.href = 'index.html';
                 })
                 .catch(error => console.error('Error during logout:', error));
+        });
+        const loginform = document.getElementById('LoginForm');
+        const loginButton = document.getElementById('loginButton');
+        loginButton.addEventListener("click", () => {
+        loginform.showModal();
         });
     </script>
 </body>

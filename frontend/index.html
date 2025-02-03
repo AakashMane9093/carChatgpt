@@ -15,6 +15,7 @@
         body {
             background: #f8f9fa;
             font-family: 'Roboto', sans-serif;
+            
         }
 
         .card {
@@ -30,55 +31,125 @@
         button:hover {
             background: #0056b3;
         }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 10;
+        }
+        
+        /* Dialog Animation */
+        dialog {
+            border: none;
+            background: transparent;
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transform: scale(0.8);
+            opacity: 0;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Styling for better appearance */
+        
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .g_id_signin {
+            display: flex;
+            justify-content: center;
+        }
+        a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
     </style>
 
     <!-- Load Header -->
     <div id="header"></div>
-
+    <div class="overlay" id="overlay"></div>
     <!-- Login Container -->
-    <div class="container vh-100 d-flex align-items-center justify-content-center">
-        <div class="card p-4 shadow-lg" style="width: 100%; max-width: 400px;">
-            <h2 class="text-center mb-4">Welcome Back</h2>
-            <form id="loginForm">
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email Address</label>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+    <dialog id="LoginForm">
+        <div class="container d-flex align-items-center justify-content-center">
+            <div class="login-card">
+                <h2 class="text-center mb-4">Welcome Back</h2>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+    
+                <div class="text-center my-3">or</div>
+    
+                <!-- Google Login -->
+                <div id="g_id_onload"
+                    data-client_id="1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com"
+                    data-context="signin"
+                    data-ux_mode="popup"
+                    data-login_uri="http://localhost:2542/google-login"
+                    data-auto_prompt="false">
                 </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password " required>
+                <div class="g_id_signin"
+                    data-type="standard"
+                    data-shape="rectangular"
+                    data-theme="outline"
+                    data-text="signin_with"
+                    data-size="large"
+                    data-logo_alignment="left">
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Login</button>
-            </form>
-
-            <div class="text-center my-3">or</div>
-
-            <!-- Google Login -->
-            <div id="g_id_onload"
-                data-client_id="1000899275784-lp1n5a3dfl1pmolqoo9fb3pon536bri1.apps.googleusercontent.com"
-                data-context="signin"
-                data-ux_mode="popup"
-                data-login_uri="http://localhost:2542/google-login"
-                data-auto_prompt="false">
+    
+                <!-- Additional Links -->
+                <p class="text-center mt-3"><a href="/forgot-password">Forgot Password?</a></p>
+                <p class="text-center">Don't have an account? <a href="/signup">Sign up</a></p>
             </div>
-            <div class="g_id_signin"
-                data-type="standard"
-                data-shape="rectangular"
-                data-theme="outline"
-                data-text="signin_with"
-                data-size="large"
-                data-logo_alignment="left">
-            </div>
-
-            <!-- Additional Links -->
-            <p class="text-center mt-3"><a href="/forgot-password">Forgot Password?</a></p>
-            <p class="text-center">Don't have an account? <a href="/signup">Sign up</a></p>
         </div>
-    </div>
+    </dialog>
 
     <!-- Front page-->
+    
      <!-- Carousel Section -->
-     <div id="carsCarousel" class="carousel slide" data-bs-ride="carousel">
+     <!-- <div id="carsCarousel" class="carousel slide" data-bs-ride="carousel">
         <div class="carousel-inner">
             <div class="carousel-item active">
                 <img src="car1.jpg" class="d-block w-100" alt="Car 1">
@@ -101,15 +172,28 @@
                     <p>Where innovation meets excellence.</p>
                 </div>
             </div>
+        </div> -->
+        <div id="carousel-${car.id}" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner" style="height:300px;">
+                ${images}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carousel-${car.id}" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#carsCarousel" data-bs-slide="prev">
+        <!-- <button class="carousel-control-prev" type="button" data-bs-target="#carsCarousel" data-bs-slide="prev">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Previous</span>
         </button>
         <button class="carousel-control-next" type="button" data-bs-target="#carsCarousel" data-bs-slide="next">
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Next</span>
-        </button>
+        </button> -->
     </div>
 
     <!-- Information Section -->
